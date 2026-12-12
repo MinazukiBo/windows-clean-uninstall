@@ -1,0 +1,20 @@
+{
+  "name": "windows-uninstall-tools",
+  "interface": {
+    "displayName": "Windows 卸载工具"
+  },
+  "plugins": [
+    {
+      "name": "windows-clean-uninstall",
+      "source": {
+        "source": "local",
+        "path": "./plugins/windows-clean-uninstall"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

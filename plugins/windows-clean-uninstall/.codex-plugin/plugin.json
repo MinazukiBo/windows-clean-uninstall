@@ -1,0 +1,36 @@
+{
+  "name": "windows-clean-uninstall",
+  "version": "1.0.0",
+  "description": "在 Windows 上卸载指定软件或游戏、清理专属残留或只读复查。包含完整技能，可独立部署。",
+  "skills": "./skills",
+  "requires_local_executor": true,
+  "keywords": [
+    "Windows",
+    "卸载",
+    "残留",
+    "uninstall"
+  ],
+  "interface": {
+    "displayName": "Windows 完全卸载",
+    "shortDescription": "卸载软件、清理残留或只读检查",
+    "longDescription": "按你的要求检查或卸载 Windows 软件和游戏。先确认个人数据的处理方式，保留共享组件，再复查结果。",
+    "developerName": "MinazukiBo",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "帮我卸载指定的 Windows 软件，先确认需要保留的个人数据。",
+      "只检查软件是否已卸载干净，不做任何更改。",
+      "仅清理旧版本的残留，保留当前版本。"
+    ],
+    "brandColor": "#116DCA",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  },
+  "author": {
+    "name": "MinazukiBo"
+  }
+}

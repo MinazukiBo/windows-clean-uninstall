@@ -1,7 +1,7 @@
 {
   "name": "windows-clean-uninstall",
-  "version": "1.0.0",
-  "description": "在 Windows 上卸载指定软件或游戏、仅清理已确认归属的本地残留，或只读检查卸载结果。归属不明的项目会保留并报告。",
+  "version": "1.0.1",
+  "description": "帮你卸载 Windows 软件和游戏、清理旧版残留，或只检查有没有卸干净。先确认存档和设置的去留，保留共享组件。",
   "skills": "./skills",
   "requires_local_executor": true,
   "keywords": [
@@ -12,8 +12,8 @@
   ],
   "interface": {
     "displayName": "Windows 完全卸载",
-    "shortDescription": "卸载指定软件、仅清理归属明确的残留或只读检查",
-    "longDescription": "可卸载指定的 Windows 软件或游戏，也可跳过卸载器，仅清理已确认归属的本地残留。操作前确认个人数据去留，保留共享组件。只读检查不做改动。无法核实的项目会单独列出，不保证已清除。",
+    "shortDescription": "卸载软件和游戏、清理旧版残留，或只检查有没有卸干净",
+    "longDescription": "告诉 Codex 软件名和要保留的内容。卸载前会和你确认存档、设置等个人数据的去留。只清理旧版时会保留在用版本。只检查时不会改动文件或设置。共享组件和无法确认归属的项目会保留，并说明原因。",
     "developerName": "MinazukiBo",
     "category": "Productivity",
     "capabilities": [
@@ -22,9 +22,9 @@
       "Write"
     ],
     "defaultPrompt": [
-      "帮我卸载指定的 Windows 软件，先确认需要保留的个人数据。",
-      "只检查软件是否已卸载干净，不做任何更改。",
-      "仅清理确认属于旧版本且已不再使用的残留，保留当前版本，不运行卸载器。"
+      "帮我卸载【软件名】，保留存档和设置。其他个人数据请先问我。",
+      "只检查【软件名】有没有卸干净，告诉我还剩什么，不要改动任何文件或设置。",
+      "只清理【软件名】旧版留下的文件和设置，保留当前版本，不要运行卸载器。"
     ],
     "brandColor": "#116DCA",
     "composerIcon": "./assets/icon.png",

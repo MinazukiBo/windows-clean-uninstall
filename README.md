@@ -1,70 +1,46 @@
 # Windows 完全卸载
 
-这是供 **DeepSeek Harness 桌面端**、Codex 等使用的 Agent 技能，不是自动卸载程序。打开链接不会安装技能，安装技能也不会卸载软件。完整流程见 [SKILL.md](plugins/windows-clean-uninstall/skills/windows-clean-uninstall/SKILL.md)。
+用一句话让 DeepSeek Harness 或 Codex 帮你卸载 Windows 软件和游戏。也可以只清理旧版残留，或只检查有没有卸干净。
 
-按你的要求，Agent 可以卸载指定的 Windows 软件或游戏、仅清理已确认归属的本地残留，或只读检查卸载结果。归属不明的项目会保留并报告。检查结论仅限于能核实的范围，不保证所有残留都已清除。
+**[下载完整安装包](https://github.com/MinazukiBo/windows-clean-uninstall/releases/download/v1.0.1/windows-clean-uninstall-v1.0.1.zip)** · [只下载 SKILL.md](https://github.com/MinazukiBo/windows-clean-uninstall/releases/download/v1.0.1/SKILL.md) · [v1.0.1 更新说明](https://github.com/MinazukiBo/windows-clean-uninstall/releases/tag/v1.0.1)
 
-## 把这句话发给 DeepSeek Harness
+这是给 AI 助手使用的技能。安装时不会卸载任何软件，也不会在后台自动清理。
 
-```text
-请按 https://github.com/MinazukiBo/windows-clean-uninstall/blob/main/INSTALL.md 将 windows-clean-uninstall 安装到本机 DeepSeek Harness 的用户技能目录，分别报告文件校验结果和技能识别情况。只安装技能，不要卸载软件。
-```
+## 安装到 DeepSeek Harness
 
-需要 Harness 能访问 GitHub 和目标 Windows 用户目录。若网络只允许访问原始文本，可改发 [纯文本安装说明](https://raw.githubusercontent.com/MinazukiBo/windows-clean-uninstall/main/INSTALL.md)。安装技能不授予管理员权限。
-
-## 使用示例
-
-| 发给 Agent 的话 | 预期行为 |
-| --- | --- |
-| 帮我看看 X 卸干净没，只检查。 | 只读核查，区分未发现和无法核实。 |
-| 只清理 X 旧版残留，保留新版。 | 不启动卸载器。只删除确认已孤立且无需保留的旧版项目。 |
-| 卸载 X，保留存档和设置。 | 核对目标与数据，必要时先备份，卸载后复查保留项。 |
-
-将 X 换成具体软件名。未确定的个人数据去留应在卸载前确认。共享组件、其他用户资料、云端数据与重启需要核实范围。实际操作取决于 Agent 的工具、授权和执行环境。首次测试建议只让它读取技能并总结流程。
-
-## 安装方式任选一种
-
-### DeepSeek Harness
-
-首选上面的对话安装。也可以手动下载 [SKILL.md 原文件](https://raw.githubusercontent.com/MinazukiBo/windows-clean-uninstall/bc85a95634d621892cf47c524773f0d49ae2d85e/plugins/windows-clean-uninstall/skills/windows-clean-uninstall/SKILL.md)，按[安装及校验说明](INSTALL.md)检查冲突、核对摘要，再放到默认位置。
+把下面这句话发给目标电脑上的 DeepSeek Harness。
 
 ```text
-%USERPROFILE%\.dsh\skills\windows-clean-uninstall\SKILL.md
+请按 https://github.com/MinazukiBo/windows-clean-uninstall/blob/main/INSTALL.md 把「Windows 完全卸载」安装到本机 DeepSeek Harness 的用户技能目录。只安装技能，不要卸载软件。完成后告诉我安装位置和技能是否已识别。
 ```
 
-使用自定义技能目录时，请选 Harness 实际扫描的目录。如果只希望当前项目使用，放在项目根目录的 `.dsh/skills/windows-clean-uninstall/SKILL.md`。项目内同名技能可能优先。参见 [Harness 本地技能发现规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md)。
+如果 Harness 打不开 GitHub 网页，可以把链接换成[纯文本安装说明](https://raw.githubusercontent.com/MinazukiBo/windows-clean-uninstall/main/INSTALL.md)。也可以下载上面的 `SKILL.md`，按[手动安装说明](INSTALL.md)放到技能目录。
 
-**文件校验通过不等于宿主已发现技能。** 新开会话，请 Harness 从可用技能中读取 `windows-clean-uninstall`，核对来源路径和三种操作。无需卸载任何软件。
+## 安装到 Codex
 
-### Codex 插件或其他 Agent
+1. 下载[完整安装包](https://github.com/MinazukiBo/windows-clean-uninstall/releases/download/v1.0.1/windows-clean-uninstall-v1.0.1.zip)，解压到准备长期保留的位置。Codex 会从这个目录读取本地插件市场。
+2. 在包含 [install.ps1](install.ps1) 的文件夹里打开 PowerShell。安装需要支持 `codex plugin` 的 Codex 命令行工具。
 
-在 Windows PowerShell 或 PowerShell 7 中克隆主分支，进入目录后先审阅 [安装脚本](install.ps1)，再选下表中的一条命令。也可下载主分支的 ZIP 并解压至固定目录。
+   ```powershell
+   .\install.ps1 -Mode Codex
+   ```
 
-```powershell
-git clone --branch main https://github.com/MinazukiBo/windows-clean-uninstall.git
-Set-Location -LiteralPath .\windows-clean-uninstall
-```
+3. 重新打开 Codex，在插件菜单中找到 **Windows 完全卸载**。
 
-| 目标 | 在仓库根目录执行 |
+如果电脑限制运行脚本，参见[直接使用 Codex 命令安装](INSTALL.md#直接使用-codex-命令安装)。其他支持 `SKILL.md` 的助手也可以[指定技能目录安装](INSTALL.md#其他助手)。
+
+## 装好后怎么用
+
+选一句发给助手，把「软件名」换成实际名称。
+
+| 想做什么 | 可以这样说 |
 | --- | --- |
-| DeepSeek Harness 默认用户目录 | `.\install.ps1 -Mode Harness` |
-| Codex 插件菜单 | `.\install.ps1 -Mode Codex` |
-| Harness 自定义技能目录或其他支持目录式 SKILL.md 的 Agent | `.\install.ps1 -Mode Skill -SkillsRoot 'D:\MyAgent\skills'`，将示例路径替换为宿主实际扫描的技能根目录 |
+| 只检查 | 帮我看看「软件名」卸干净没。只检查，不要改动文件或设置。 |
+| 只清理旧版 | 只清理「软件名」的旧版残留，保留当前版本，不要运行卸载器。 |
+| 卸载并保留数据 | 卸载「软件名」，保留存档和设置。其他个人数据请先问我。 |
 
-不带参数运行时，脚本优先检测当前用户的 `.dsh` 目录，其次检测 Codex CLI。两者共存时建议明确指定模式。`Harness` 和 `Skill` 模式会在目标 `windows-clean-uninstall\SKILL.md` 内容不同时中止。脚本不会检查技能根目录中的同名平铺文件 `windows-clean-uninstall.md`，请在运行前自行检查，遇到冲突先保留原件。
+如果有多个版本，建议写清要处理的版本号。**只检查时不会删除任何东西。** 卸载或清理前，如果你还没说明哪些个人数据要保留，助手会先问你。共享组件和无法确认归属的文件会保留，并说明原因。
 
-Codex 需要支持 `codex plugin` 的 CLI，且必须保留本地仓库目录。若策略禁止脚本，可在仓库根目录直接使用以下命令。重新打开 Codex 后在插件菜单查找 **Windows 完全卸载**。参见 [Codex 本地插件说明](https://developers.openai.com/plugins/build/plugins)。
+完成后，助手会说明软件是否还在、存档和设置怎么处理、哪些项目还需复查。遇到权限不足或需要重启的情况，会告诉你哪些地方暂时无法确认。
 
-```powershell
-codex plugin marketplace add .
-codex plugin add windows-clean-uninstall@windows-uninstall-tools
-codex plugin list --marketplace windows-uninstall-tools --json
-```
-
-## 更新与移除
-
-- **Harness 和独立技能** 先比较本地版本与仓库文件。需要更新时，将旧文件备份到技能目录外，再安装新版。移除时仅移走自己安装的 `windows-clean-uninstall/SKILL.md`，保留其他文件。
-- **Codex** 在原仓库内运行 `git pull --ff-only`，审阅变更后重跑 Codex 安装命令并核实版本。移除时运行 `codex plugin remove windows-clean-uninstall@windows-uninstall-tools`，再运行 `codex plugin marketplace remove windows-uninstall-tools`。
-- **维护者** 修改技能源文件后，同步更新 `INSTALL.md` 的 SHA-256，确保安装说明、下载链接和克隆命令指向同一版本。发布新版插件时再更新[插件清单](plugins/windows-clean-uninstall/.codex-plugin/plugin.json)的版本号。可用 `Get-FileHash -LiteralPath .\plugins\windows-clean-uninstall\skills\windows-clean-uninstall\SKILL.md` 计算摘要。保留 UTF-8 和 LF 换行。
-
-安装脚本只负责部署和核验。卸载行为由 Agent 在后续任务中根据用户要求执行，仓库中没有自动清理 Windows 的后台程序。
+[更新或移除技能](INSTALL.md#更新或移除技能) · [解决安装问题](INSTALL.md#常见问题) · [查看技能内容](plugins/windows-clean-uninstall/skills/windows-clean-uninstall/SKILL.md)

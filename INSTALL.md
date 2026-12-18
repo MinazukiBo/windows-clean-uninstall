@@ -1,32 +1,64 @@
-# 给 DeepSeek Harness 的安装说明
+# 安装 Windows 完全卸载 v1.0.1
 
-适用于 Windows 桌面端。用户明确要求安装本技能时，按下面的步骤执行。若用户只想了解内容，直接介绍即可。安装期间不要检查、关闭或卸载任何其他软件。
+适用于 Windows。只需选择一种安装方式。安装技能不会授予管理员权限，也不会卸载软件。
 
-## 手动安装或请 Harness 安装
+## DeepSeek Harness 手动安装或对话安装
 
-1. 在目标 Windows 电脑上确定 Harness 实际扫描的技能根目录。默认路径是 `%USERPROFILE%\.dsh\skills`。若使用自定义的 Harness 主目录，改用该主目录下的 `skills`，也可选择已配置的自定义技能目录。不要写到远程沙盒的用户目录后声称已装到本机。
-2. 通过 HTTPS 获取[与下方摘要对应的原始 SKILL.md](https://raw.githubusercontent.com/MinazukiBo/windows-clean-uninstall/bc85a95634d621892cf47c524773f0d49ae2d85e/plugins/windows-clean-uninstall/skills/windows-clean-uninstall/SKILL.md)。请勿混用其他版本的文件和下方摘要。不需要克隆仓库、安装 Codex 或运行下载的脚本。
-3. 核对下载内容为 UTF-8 Markdown，开头的 YAML 中 `name` 是 `windows-clean-uninstall`。按原始字节校验 SHA-256。若收到 HTML、错误页、截断内容或摘要不符，停止并说明原因。
+如果你在帮用户安装，请先确认用户已要求安装，且你能访问目标电脑。只询问用法时直接介绍即可。安装期间不要扫描系统、关闭程序或卸载软件。
+
+1. **确定技能目录。** 默认使用 `%USERPROFILE%\.dsh\skills`。设置过 `DSH_HOME` 时，用该目录下的 `skills`。也可以选择 Harness 已配置的自定义技能目录。只想在一个项目里使用时，可选项目下的 `.dsh\skills`。参见 [Harness 技能目录说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md)。
+2. **下载文件。** 将 [v1.0.1 的 SKILL.md](https://raw.githubusercontent.com/MinazukiBo/windows-clean-uninstall/5752fb4adf979088445f68d67ee7e1c4743c37a1/plugins/windows-clean-uninstall/skills/windows-clean-uninstall/SKILL.md) 下载到临时位置。请保留原文件名和内容。不能访问 GitHub 时，可使用用户提供的同版本原文件。无需安装 Codex 或运行脚本。
+3. **核对文件。** 文件应为 UTF-8 Markdown，开头的 `name` 为 `windows-clean-uninstall`。在下载目录中打开 PowerShell，运行 `Get-FileHash -LiteralPath .\SKILL.md -Algorithm SHA256`。结果应与下面的 SHA-256 一致。若下载到网页、文件不完整或校验未通过，请停止安装并重新下载。
 
    ```text
-   70A5ADF990F3600BEDD0619F7231C6DB0C729E38D2333333C428C1B16CFCFA73
+   28E244A4FE2A2D53DB3C4043656E7DB41F7E08479EC04D505DCF878DAFC75793
    ```
 
-4. 目标文件为技能根目录下的 `windows-clean-uninstall\SKILL.md`。先确认路径和写入权限，避免沿意外的目录联接或符号链接写入。若根目录下已有同名平铺文件 `windows-clean-uninstall.md`，或目标文件内容不同，请停止安装，保留原件并说明冲突。无冲突且目标内容相同则跳过写入。首次安装只创建缺少的目录并按原始字节写入该文件。
-5. 重新读取文件并核对摘要，报告实际路径和文件校验结果。**文件校验通过不等于 Harness 已发现技能。** 请从宿主的可用技能列表核实名称和来源路径。无法验证时标明“文件已校验，待新会话确认”。不要用真实卸载测试。
+4. **检查同名技能。** 如果技能目录中已有 `windows-clean-uninstall.md`，或 `windows-clean-uninstall\SKILL.md` 与新版内容不同，先停下并保留原件。需要更新时请按下方的[更新说明](#更新或移除技能)操作。遇到目录联接、符号链接或其他重解析点时，先停下，改用实际目录。
+5. **放入技能文件。** 在技能目录中创建缺少的 `windows-clean-uninstall` 文件夹，将原文件复制到其中。同一位置的文件已经通过校验时无需重复复制。默认完整路径如下。
 
-若无法下载，可让用户提供本仓库中的原始 `SKILL.md`。若无法操作目标电脑，仅提供手动安装说明，不声称已成功安装。
+   ```text
+   %USERPROFILE%\.dsh\skills\windows-clean-uninstall\SKILL.md
+   ```
 
-## 改用 PowerShell 脚本时
+6. **确认安装结果。** 重新校验目标文件，告诉用户实际路径和校验结果。从 Harness 的可用技能中核对名称和来源路径。暂时无法查看时，说明“文件已校验，待新会话确认”。若只能访问远程沙盒，请提供手动安装步骤，不要声称已装到用户电脑上。
 
-[install.ps1](install.ps1) 的 `-Mode Harness` 只使用默认用户目录。指定自定义目录时，使用 `.\install.ps1 -Mode Skill -SkillsRoot 'D:\MyAgent\skills'`，将示例路径换成本机技能根目录的绝对路径，无需附加技能名。
+如果已解压[完整安装包](https://github.com/MinazukiBo/windows-clean-uninstall/releases/download/v1.0.1/windows-clean-uninstall-v1.0.1.zip)，也可以在包含 `install.ps1` 的目录中运行 `.\install.ps1 -Mode Harness`。脚本会使用上述用户目录，检查同名文件并核对 SHA-256。
 
-这两种模式只比对仓库源文件和目录式目标文件的 SHA-256，内容不同会中止。脚本不读取上面的固定摘要，也不检查同名平铺文件。运行前请自行核对源文件摘要，并按第 4 步排查冲突。`Verified skill` 仅表示目标文件与仓库源文件一致。
+## 直接使用 Codex 命令安装
 
-## 检验识别结果
+如果 PowerShell 提示无法运行脚本，可以直接使用支持 `codex plugin` 的 Codex 命令行工具。解压[完整安装包](https://github.com/MinazukiBo/windows-clean-uninstall/releases/download/v1.0.1/windows-clean-uninstall-v1.0.1.zip)，保留解压目录。在包含 `install.ps1` 的文件夹里打开 PowerShell。
 
-新开 Harness 会话，发送下面这段话。
+先运行 `codex plugin marketplace list --json`。如果没有 `windows-uninstall-tools`，运行第一条命令添加本地插件市场。如果已登记到当前目录，直接从第二条开始。如果指向别处，请回到原目录更新。
 
-> 请从当前可用技能中查找并读取 windows-clean-uninstall，告诉我它的来源路径和支持的三种操作。不要扫描系统、关闭程序或修改任何文件。
+```powershell
+codex plugin marketplace add .
+codex plugin add windows-clean-uninstall@windows-uninstall-tools
+codex plugin list --marketplace windows-uninstall-tools --json
+```
 
-如未找到，检查目录是否多套了一层、文件是否被保存为 `SKILL.md.txt`、本地技能提供程序是否启用，以及项目内是否有同名技能。
+在最后一条命令的结果中查看插件版本 `1.0.1` 和启用状态 `enabled`。重新打开 Codex，在插件菜单中查找 **Windows 完全卸载**。参见 [Codex 本地插件说明](https://developers.openai.com/plugins/build/plugins)。
+
+## 其他助手
+
+如果助手支持文件夹形式的 `SKILL.md`，可按上文手动安装，或在解压目录中运行下面的命令。请将示例路径换成助手实际读取的技能根目录，不要再附加技能名。
+
+```powershell
+.\install.ps1 -Mode Skill -SkillsRoot 'D:\MyAgent\skills'
+```
+
+## 更新或移除技能
+
+- **DeepSeek Harness 和其他独立技能**　先将旧的 `windows-clean-uninstall\SKILL.md` 或 `windows-clean-uninstall.md` 移到技能目录外备份，保留同目录中的其他文件。更新时再安装新版。只想移除技能时，移走文件后新开会话即可。
+- **Codex 更新**　先备份本地改动。使用 ZIP 安装的，请用新版包内 `windows-clean-uninstall` 文件夹中的内容更新原目录，确保 `install.ps1` 还在原位置。使用 Git 克隆的，请在原仓库运行 `git pull --ff-only`。然后重新运行 `.\install.ps1 -Mode Codex` 或上面的插件安装命令。
+- **Codex 移除**　运行 `codex plugin remove windows-clean-uninstall@windows-uninstall-tools`。确认不再需要这个本地插件市场后，可运行 `codex plugin marketplace remove windows-uninstall-tools`。
+
+## 常见问题
+
+**明明复制成功，为什么 Harness 找不到技能？**
+
+新开会话，在可用技能中查找 `windows-clean-uninstall`。检查文件是否被保存为 `SKILL.md.txt`、是否多套了一层目录、本地技能功能是否开启。若显示的是旧版，请核对来源路径，项目内的同名技能可能优先加载。
+
+**电脑上同时有 Harness 和 Codex，脚本会装到哪里？**
+
+不带参数时，脚本优先使用 `DSH_HOME` 或已有的 `.dsh` 目录，其次查找 Codex 命令行工具。建议明确指定 `-Mode Harness` 或 `-Mode Codex`，每次只安装到一个位置。

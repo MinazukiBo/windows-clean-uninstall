@@ -9,7 +9,7 @@
 3. 核对下载内容为 UTF-8 Markdown，开头的 YAML 中 `name` 是 `windows-clean-uninstall`。按原始字节校验 SHA-256。若收到 HTML、错误页、截断内容或摘要不符，停止并说明原因。
 
    ```text
-   F2DC5E3D70485C027B4AAB8A4D2A977C7DE1EBD80C57A867435B41F9F1A1390D
+   70A5ADF990F3600BEDD0619F7231C6DB0C729E38D2333333C428C1B16CFCFA73
    ```
 
 4. 目标文件为技能根目录下的 `windows-clean-uninstall\SKILL.md`。先确认路径和写入权限，避免沿意外的目录联接或符号链接写入。若根目录下已有同名平铺文件 `windows-clean-uninstall.md`，或目标文件内容不同，请停止安装，保留原件并说明冲突。无冲突且目标内容相同则跳过写入。首次安装只创建缺少的目录并按原始字节写入该文件。

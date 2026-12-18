@@ -5,7 +5,7 @@
 ## 手动安装或请 Harness 安装
 
 1. 在目标 Windows 电脑上确定 Harness 实际扫描的技能根目录。默认路径是 `%USERPROFILE%\.dsh\skills`。若使用自定义的 Harness 主目录，改用该主目录下的 `skills`，也可选择已配置的自定义技能目录。不要写到远程沙盒的用户目录后声称已装到本机。
-2. 通过 HTTPS 获取[本分支的原始 SKILL.md](https://raw.githubusercontent.com/MinazukiBo/windows-clean-uninstall/docs-windows-skill-scope/plugins/windows-clean-uninstall/skills/windows-clean-uninstall/SKILL.md)。请勿混用其他版本的文件和下方摘要。不需要克隆仓库、安装 Codex 或运行下载的脚本。
+2. 通过 HTTPS 获取[与下方摘要对应的原始 SKILL.md](https://raw.githubusercontent.com/MinazukiBo/windows-clean-uninstall/bc85a95634d621892cf47c524773f0d49ae2d85e/plugins/windows-clean-uninstall/skills/windows-clean-uninstall/SKILL.md)。请勿混用其他版本的文件和下方摘要。不需要克隆仓库、安装 Codex 或运行下载的脚本。
 3. 核对下载内容为 UTF-8 Markdown，开头的 YAML 中 `name` 是 `windows-clean-uninstall`。按原始字节校验 SHA-256。若收到 HTML、错误页、截断内容或摘要不符，停止并说明原因。
 
    ```text

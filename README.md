@@ -7,10 +7,10 @@
 ## 把这句话发给 DeepSeek Harness
 
 ```text
-请按 https://github.com/MinazukiBo/windows-clean-uninstall/blob/docs-windows-skill-scope/INSTALL.md 将 windows-clean-uninstall 安装到本机 DeepSeek Harness 的用户技能目录，分别报告文件校验结果和技能识别情况。只安装技能，不要卸载软件。
+请按 https://github.com/MinazukiBo/windows-clean-uninstall/blob/main/INSTALL.md 将 windows-clean-uninstall 安装到本机 DeepSeek Harness 的用户技能目录，分别报告文件校验结果和技能识别情况。只安装技能，不要卸载软件。
 ```
 
-需要 Harness 能访问 GitHub 和目标 Windows 用户目录。若网络只允许访问原始文本，可改发 [纯文本安装说明](https://raw.githubusercontent.com/MinazukiBo/windows-clean-uninstall/docs-windows-skill-scope/INSTALL.md)。安装技能不授予管理员权限。
+需要 Harness 能访问 GitHub 和目标 Windows 用户目录。若网络只允许访问原始文本，可改发 [纯文本安装说明](https://raw.githubusercontent.com/MinazukiBo/windows-clean-uninstall/main/INSTALL.md)。安装技能不授予管理员权限。
 
 ## 使用示例
 
@@ -26,7 +26,7 @@
 
 ### DeepSeek Harness
 
-首选上面的对话安装。也可以手动下载 [SKILL.md 原文件](https://raw.githubusercontent.com/MinazukiBo/windows-clean-uninstall/docs-windows-skill-scope/plugins/windows-clean-uninstall/skills/windows-clean-uninstall/SKILL.md)，按[同一分支的安装及校验说明](INSTALL.md)检查冲突、核对摘要，再放到默认位置。
+首选上面的对话安装。也可以手动下载 [SKILL.md 原文件](https://raw.githubusercontent.com/MinazukiBo/windows-clean-uninstall/bc85a95634d621892cf47c524773f0d49ae2d85e/plugins/windows-clean-uninstall/skills/windows-clean-uninstall/SKILL.md)，按[安装及校验说明](INSTALL.md)检查冲突、核对摘要，再放到默认位置。
 
 ```text
 %USERPROFILE%\.dsh\skills\windows-clean-uninstall\SKILL.md
@@ -38,10 +38,10 @@
 
 ### Codex 插件或其他 Agent
 
-在 Windows PowerShell 或 PowerShell 7 中克隆本分支，进入目录后先审阅 [安装脚本](install.ps1)，再选下表中的一条命令。也可下载本分支的 ZIP 并解压至固定目录。
+在 Windows PowerShell 或 PowerShell 7 中克隆主分支，进入目录后先审阅 [安装脚本](install.ps1)，再选下表中的一条命令。也可下载主分支的 ZIP 并解压至固定目录。
 
 ```powershell
-git clone --branch docs-windows-skill-scope https://github.com/MinazukiBo/windows-clean-uninstall.git
+git clone --branch main https://github.com/MinazukiBo/windows-clean-uninstall.git
 Set-Location -LiteralPath .\windows-clean-uninstall
 ```
 

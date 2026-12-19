@@ -1,6 +1,6 @@
 {
   "name": "windows-clean-uninstall",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "帮你卸载 Windows 软件和游戏、清理旧版残留，或只检查有没有卸干净。先确认存档和设置的去留，保留共享组件。",
   "skills": "./skills",
   "requires_local_executor": true,

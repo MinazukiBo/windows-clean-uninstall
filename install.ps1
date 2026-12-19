@@ -11,8 +11,8 @@ if ($env:OS -ne 'Windows_NT') { throw '请在要安装技能的 Windows 电脑�
 $name = 'windows-clean-uninstall'
 $market = 'windows-uninstall-tools'
 $selector = "$name@$market"
-$version = '1.0.1'
-$digest = '28E244A4FE2A2D53DB3C4043656E7DB41F7E08479EC04D505DCF878DAFC75793'
+$version = '1.0.2'
+$digest = '6625E60C29F394FEB93AEE228A5DCB5693D6A399C729FD122250A94550009796'
 $plugin = Join-Path $PSScriptRoot "plugins\$name"
 $source = Join-Path $plugin "skills\$name\SKILL.md"
 if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
@@ -103,10 +103,30 @@ try {
     $metadata = Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json
     $listing = Get-Content -LiteralPath $marketFile -Raw -Encoding UTF8 | ConvertFrom-Json
 } catch { throw '无法读取插件清单。请完整解压安装包，包括 .agents 和 .codex-plugin 目录。' }
-if ($metadata.name -ne $name -or $metadata.version -ne $version -or $listing.name -ne $market -or
+if ($metadata.name -cne $name -or $metadata.version -ne $version -or $listing.name -ne $market -or
     @($listing.plugins).Count -ne 1 -or $listing.plugins[0].name -ne $name -or
     $listing.plugins[0].source.source -ne 'local' -or $listing.plugins[0].source.path -ne "./plugins/$name") {
     throw "插件清单与 v$version 不一致。请重新解压完整安装包后再试。"
+}
+
+function Assert-PluginSkill {
+    param([string]$PluginRoot)
+    $manifestPath = Join-Path $PluginRoot '.codex-plugin\plugin.json'
+    $info = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($info.skills -isnot [string] -or $info.skills -cne './skills') {
+        throw "插件清单中的 skills 必须为 ./skills。请检查 $manifestPath"
+    }
+    $skillDir = Join-Path $PluginRoot $info.skills
+    $skillFolder = Join-Path $skillDir $name
+    $skillFile = Join-Path $skillFolder 'SKILL.md'
+    foreach ($item in @($skillDir, $skillFolder, $skillFile)) {
+        if ($null -eq (Get-LocalEntry $item)) { throw "插件缺少 $item" }
+    }
+    # 已固定整个技能文件的摘要，包括 YAML 中的名称。
+    if (-not (Test-Path -LiteralPath $skillFile -PathType Leaf) -or
+        (Get-FileHash -LiteralPath $skillFile).Hash -ne $digest) {
+        throw "插件技能文件未通过校验。请检查 $skillFile"
+    }
 }
 
 function Invoke-CodexPluginJson {
@@ -123,30 +143,84 @@ function Invoke-CodexPluginJson {
     }
 }
 
+Assert-PluginSkill $plugin
 $catalog = Invoke-CodexPluginJson '读取插件市场列表' @('marketplace','list')
 if ($null -eq $catalog.marketplaces) { throw '无法确认已有的插件市场，已停止安装。请检查 Codex 版本。' }
 $existing = @($catalog.marketplaces | Where-Object { $_.name -eq $market })
-if ($existing.Count) {
-    if ($existing.Count -ne 1 -or $existing[0].root -ne $PSScriptRoot) {
-        throw "Codex 已从其他目录添加同名插件市场。请在原目录更新，已登记的位置为 $($existing.root)"
+if ($existing.Count -and ($existing.Count -ne 1 -or $existing[0].root -ne $PSScriptRoot)) {
+    throw "Codex 已从其他目录添加同名插件市场。请在原目录更新，已登记的位置为 $($existing.root)"
+}
+
+# 在登记市场之前检查所有已安装插件和用户级独立技能。
+$before = Invoke-CodexPluginJson '检查同名插件' @('list')
+if ($null -eq $before.installed) { throw '无法读取已安装插件列表，未更改插件配置。' }
+$prior = @($before.installed | Where-Object { $_.pluginId -eq $selector })
+$conflicts = @(
+    foreach ($entry in $before.installed) {
+        if (($entry.name -eq $name -or $entry.pluginId -like "$name@*") -and $entry.pluginId -ne $selector) {
+            "插件 $($entry.pluginId) $($entry.version)"
+        }
     }
-} else {
-    $added = Invoke-CodexPluginJson '添加本地插件市场' @('marketplace','add',$PSScriptRoot)
-    if ($added.marketplaceName -ne $market) { throw '添加的插件市场名称与预期不符，已停止。请检查 Codex 插件市场列表。' }
+    $codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+    foreach ($skillsDir in @((Join-Path $codexHome 'skills'), (Join-Path $HOME '.agents\skills'))) {
+        foreach ($file in @("$name\SKILL.md", "$name.md")) {
+            $candidate = Join-Path $skillsDir $file
+            if (Test-Path -LiteralPath $candidate) { "独立技能 $candidate" }
+        }
+    }
+)
+if ($conflicts.Count) {
+    throw "发现同名入口，未更改插件配置。$($conflicts -join '，')。保留现有入口时请直接更新原技能。迁移前请先备份，参阅 INSTALL.md 中的同名入口说明。"
 }
-$result = Invoke-CodexPluginJson '安装插件' @('add',$selector)
-$state = Invoke-CodexPluginJson '核实插件状态' @('list','--marketplace',$market)
-$match = @($state.installed | Where-Object { $_.pluginId -eq $selector -and $_.installed -and $_.enabled -and $_.version -eq $version })
-if ($match.Count -ne 1 -or $result.pluginId -ne $selector -or $result.version -ne $version -or -not $result.installedPath) {
-    throw "未能确认插件 v$version 已启用。请打开 Codex 插件菜单，查看「Windows 完全卸载」的版本和状态。"
-}
-$cached = Join-Path $result.installedPath "skills\$name\SKILL.md"
-$cachedManifest = Join-Path $result.installedPath '.codex-plugin\plugin.json'
-if (-not (Test-Path -LiteralPath $cached -PathType Leaf) -or
-    -not (Test-Path -LiteralPath $cachedManifest -PathType Leaf) -or
-    (Get-FileHash -LiteralPath $cached).Hash -ne $digest -or
-    (Get-FileHash -LiteralPath $cachedManifest).Hash -ne (Get-FileHash -LiteralPath $manifest).Hash) {
-    throw "Codex 中的插件文件未通过校验。请检查插件安装目录 $($result.installedPath)"
+
+$step = '登记本地市场'
+try {
+    if (-not $existing.Count) {
+        $added = Invoke-CodexPluginJson $step @('marketplace','add',$PSScriptRoot)
+        if ($added.marketplaceName -ne $market) { throw '添加的插件市场名称与预期不符。' }
+    }
+    $step = '安装插件'
+    $result = Invoke-CodexPluginJson $step @('add',$selector)
+    $step = '核实插件状态'
+    $state = Invoke-CodexPluginJson $step @('list','--marketplace',$market)
+    $match = @($state.installed | Where-Object { $_.pluginId -eq $selector -and $_.installed -and $_.enabled -and $_.version -eq $version })
+    if ($match.Count -ne 1 -or $result.pluginId -ne $selector -or $result.version -ne $version -or -not $result.installedPath) {
+        throw "未能确认插件 v$version 已启用。"
+    }
+    $step = '核实缓存清单和技能文件'
+    $cachedManifest = Join-Path $result.installedPath '.codex-plugin\plugin.json'
+    if ((Get-FileHash -LiteralPath $cachedManifest).Hash -ne (Get-FileHash -LiteralPath $manifest).Hash) {
+        throw "缓存清单与安装包不一致。请检查 $cachedManifest"
+    }
+    Assert-PluginSkill $result.installedPath
+} catch {
+    $reason = $_.Exception.Message
+    $report = @("安装步骤「$step」失败。$reason", '未自动删除或回滚任何入口。')
+    $report += "安装前已登记市场 $([bool]$existing.Count)，已安装插件 $([bool]$prior.Count)。"
+    if ($prior.Count) {
+        $report += "原版本 $($prior.version)，启用状态 $($prior.enabled)。如需恢复，请还原原目录备份，按旧版说明重装并核对启用状态。"
+    }
+    try {
+        $now = Invoke-CodexPluginJson '复查插件' @('list')
+        if ($null -eq $now.installed) { throw '无法确认插件状态' }
+        $current = @($now.installed | Where-Object { $_.pluginId -eq $selector })
+        if ($current.Count) {
+            $report += "当前插件 $selector 版本 $($current.version)，启用状态 $($current.enabled)。"
+            if (-not $prior.Count) { $report += "确认要撤销新增插件时可运行 codex plugin remove $selector" }
+        } else { $report += "当前未查到插件 $selector。" }
+    } catch { $report += '当前插件状态未知，请运行 codex plugin list --json 核实。' }
+    try {
+        $after = Invoke-CodexPluginJson '复查插件市场' @('marketplace','list')
+        if ($null -eq $after.marketplaces) { throw '无法确认市场状态' }
+        $registered = @($after.marketplaces | Where-Object { $_.name -eq $market })
+        if ($registered.Count) {
+            $report += "当前市场 $market 位于 $($registered.root)。"
+            if (-not $existing.Count -and $registered.Count -eq 1 -and $registered[0].root -eq $PSScriptRoot) {
+                $report += "仅当确认新增市场已无插件使用时，可运行 codex plugin marketplace remove $market"
+            }
+        } else { $report += "当前未查到市场 $market。" }
+    } catch { $report += '当前市场状态未知，请运行 codex plugin marketplace list --json 核实。' }
+    throw ($report -join [Environment]::NewLine)
 }
 Write-Output "Codex 已安装并启用「Windows 完全卸载」v$version，文件校验通过。"
 Write-Output "请保留本地插件市场目录 $PSScriptRoot"
